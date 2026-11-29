@@ -142,5 +142,23 @@
   "title": "⚠ Train issue – RE1 bus replacement (return)",
   "body": "RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-11.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after ZNA (19:30). Suggested: RB35 Klinikum 20:00, bus 437 21:00, S3 -> Ostkreuz 22:20. Fallback: RB35 21:03, RE1 bus 21:35 -> Ostkreuz 23:00.",
   "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen"
+ },
+ {
+  "allday": true,
+  "id": "2027-03-erkner-fuerstenwalde",
+  "date": "2027-03-15",
+  "date_end": "2027-03-22",
+  "title": "🚧 RE1 closure Erkner–Fürstenwalde (planning)",
+  "body": "Announced works: full closure Erkner–Fürstenwalde, RE1 cancelled on this section (new platforms at Fangschleuse). Expect bus replacement and ~2h trips. ODEG train-level details not yet published; shift-specific entries will follow once shifts for March are known.",
+  "source": "https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/"
+ },
+ {
+  "allday": true,
+  "id": "2027-04-ostkreuz-erkner",
+  "date": "2027-04-19",
+  "date_end": "2027-04-26",
+  "title": "🚧 RE1 closure Ostkreuz–Erkner (planning)",
+  "body": "Announced works (Bahnhof Berlin-Köpenick): all regional trains cancelled Berlin Ostkreuz–Erkner. Use S3 Ostkreuz–Erkner, then RE1 from Erkner. ODEG train-level details not yet published; shift-specific entries will follow once shifts for April are known.",
+  "source": "https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/"
  }
 ]

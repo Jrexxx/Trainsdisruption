@@ -1,0 +1,218 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Georges//Train issues//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Train issues
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:train-20261201-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261201T175200Z
+DTEND:20261201T195000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for NK (21:15). Sugge
+ sted: S3 Ostkreuz 18:52 -> Erkner\, RE1 bus 19:31 -> Fürstenwalde\, RB35 
+ 20:36 -> Klinikum 20:50 (~2h).\nSource: https://www.odeg.de/linien-fahrpla
+ ene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261202-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261202T175200Z
+DTEND:20261202T195000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for NK (21:15). Sugge
+ sted: S3 Ostkreuz 18:52 -> Erkner\, RE1 bus 19:31 -> Fürstenwalde\, RB35 
+ 20:36 -> Klinikum 20:50 (~2h).\nSource: https://www.odeg.de/linien-fahrpla
+ ene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261203-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261203T175200Z
+DTEND:20261203T195000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for NK (21:15). Sugge
+ sted: S3 Ostkreuz 18:52 -> Erkner\, RE1 bus 19:31 -> Fürstenwalde\, RB35 
+ 20:36 -> Klinikum 20:50 (~2h).\nSource: https://www.odeg.de/linien-fahrpla
+ ene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261202-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261202T070600Z
+DTEND:20261202T090300Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after night shift (08:0
+ 0). Suggested: RB35 Klinikum 08:06 -> Fürstenwalde\, RE1 bus 08:40 -> Erk
+ ner\, S3 09:34 -> Ostkreuz 10:03 (~2h).\nSource: https://www.odeg.de/linie
+ n-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261203-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261203T070600Z
+DTEND:20261203T090300Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after night shift (08:0
+ 0). Suggested: RB35 Klinikum 08:06 -> Fürstenwalde\, RE1 bus 08:40 -> Erk
+ ner\, S3 09:34 -> Ostkreuz 10:03 (~2h).\nSource: https://www.odeg.de/linie
+ n-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261204-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261204T070600Z
+DTEND:20261204T090300Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after night shift (08:0
+ 0). Suggested: RB35 Klinikum 08:06 -> Fürstenwalde\, RE1 bus 08:40 -> Erk
+ ner\, S3 09:34 -> Ostkreuz 10:03 (~2h).\nSource: https://www.odeg.de/linie
+ n-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261204-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261204T155200Z
+DTEND:20261204T175000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for N2 (19:15). Sugge
+ sted: S3 Ostkreuz 16:52 -> Erkner\, RE1 bus 17:31 -> Fürstenwalde\, RB35 
+ 18:36 -> Klinikum 18:50 (~2h).\nSource: https://www.odeg.de/linien-fahrpla
+ ene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261205-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261205T070600Z
+DTEND:20261205T090300Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after night shift (08:0
+ 0). Suggested: RB35 Klinikum 08:06 -> Fürstenwalde\, RE1 bus 08:40 -> Erk
+ ner\, S3 09:34 -> Ostkreuz 10:03 (~2h). Saturday: times taken from weekday
+  pattern\, check the app.\nSource: https://www.odeg.de/linien-fahrplaene/f
+ ahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261207-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261207T045200Z
+DTEND:20261207T065600Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for ZNA (09:00). Sugg
+ ested: S3 Ostkreuz 05:52 -> Erkner\, bus 437 06:34\, RB35 07:41 -> Kliniku
+ m 07:56. Alternative: RE7/RB36 via Storkow from 06:02\, same arrival.\nSou
+ rce: https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261207-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261207T190000Z
+DTEND:20261207T212000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after ZNA (19:30). Sugg
+ ested: RB35 Klinikum 20:00\, bus 437 21:00\, S3 -> Ostkreuz 22:20. Fallbac
+ k: RB35 21:03\, RE1 bus 21:35 -> Ostkreuz 23:00.\nSource: https://www.odeg
+ .de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261208-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261208T045200Z
+DTEND:20261208T065600Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for ZNA (09:00). Sugg
+ ested: S3 Ostkreuz 05:52 -> Erkner\, bus 437 06:34\, RB35 07:41 -> Kliniku
+ m 07:56. Alternative: RE7/RB36 via Storkow from 06:02\, same arrival.\nSou
+ rce: https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261208-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261208T190000Z
+DTEND:20261208T212000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after ZNA (19:30). Sugg
+ ested: RB35 Klinikum 20:00\, bus 437 21:00\, S3 -> Ostkreuz 22:20. Fallbac
+ k: RB35 21:03\, RE1 bus 21:35 -> Ostkreuz 23:00.\nSource: https://www.odeg
+ .de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261209-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261209T045200Z
+DTEND:20261209T065600Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for ZNA (09:00). Sugg
+ ested: S3 Ostkreuz 05:52 -> Erkner\, bus 437 06:34\, RB35 07:41 -> Kliniku
+ m 07:56. Alternative: RE7/RB36 via Storkow from 06:02\, same arrival.\nSou
+ rce: https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261209-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261209T190000Z
+DTEND:20261209T212000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after ZNA (19:30). Sugg
+ ested: RB35 Klinikum 20:00\, bus 437 21:00\, S3 -> Ostkreuz 22:20. Fallbac
+ k: RB35 21:03\, RE1 bus 21:35 -> Ostkreuz 23:00.\nSource: https://www.odeg
+ .de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261210-out@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261210T045200Z
+DTEND:20261210T065600Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (outbound)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for ZNA (09:00). Sugg
+ ested: S3 Ostkreuz 05:52 -> Erkner\, bus 437 06:34\, RB35 07:41 -> Kliniku
+ m 07:56. Alternative: RE7/RB36 via Storkow from 06:02\, same arrival.\nSou
+ rce: https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261210-ret@georges
+DTSTAMP:20261129T063939Z
+DTSTART:20261210T190000Z
+DTEND:20261210T212000Z
+SUMMARY:⚠ Train issue – RE1 bus replacement (return)
+DESCRIPTION:RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-1
+ 1.12. (RE1 bus Fürstenwalde-Erkner + S3).\nReturn after ZNA (19:30). Sugg
+ ested: RB35 Klinikum 20:00\, bus 437 21:00\, S3 -> Ostkreuz 22:20. Fallbac
+ k: RB35 21:03\, RE1 bus 21:35 -> Ostkreuz 23:00.\nSource: https://www.odeg
+ .de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

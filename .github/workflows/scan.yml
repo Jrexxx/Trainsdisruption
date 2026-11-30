@@ -1,0 +1,30 @@
+name: Scan commute trains
+on:
+  schedule:
+    - cron: "43 */3 * * *"   # every 3 h (UTC)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: scan
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan VBB API
+        env:
+          SHIFTS: ${{ secrets.SHIFTS }}
+        run: python3 scan.py
+      - name: Build feed and commit if events changed
+        run: |
+          if git diff --quiet events.json; then echo "No changes"; exit 0; fi
+          python3 build_ics.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add events.json trains.ics
+          git commit -m "Update train issues feed"
+          git push

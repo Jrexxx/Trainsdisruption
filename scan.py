@@ -1,7 +1,8 @@
 """Scan Georges' commute trips on the VBB API and refresh the shift entries in events.json.
 
-Runs in GitHub Actions (see .github/workflows/scan.yml). Shifts come from the SHIFTS
-environment variable (a repo secret), one shift per line:
+Runs on the home server via cron (see server/). Shifts come from the file named in
+SHIFTS_FILE (default on the server: ~/.config/trainsdisruption/shifts.txt, never in the repo),
+or from the SHIFTS environment variable. One shift per line:
     YYYY-MM-DD HH:MM HH:MM        start end (an end earlier than the start = next day)
 Lines starting with # are ignored.
 
@@ -14,7 +15,7 @@ falls inside a planning entry (all-day closure period in events.json).
 
 Planning entries (allday) are never touched here; they are maintained by hand.
 If an API call fails, the existing entry for that trip (if any) is kept.
-Usage: SHIFTS="..." python3 scan.py
+Usage: SHIFTS_FILE=~/.config/trainsdisruption/shifts.txt python3 scan.py
 """
 import json
 import os
@@ -52,7 +53,7 @@ def fetch(params, tries=3):
     url = API + "?" + urllib.parse.urlencode(params)
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "trainsdisruption-feed (github actions)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "trainsdisruption-feed (home server)"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.load(r)
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as ex:
@@ -193,9 +194,14 @@ def check(shift_start, shift_end, direction, planning):
 
 
 def main():
-    shifts = parse_shifts(os.environ.get("SHIFTS", ""))
+    text = os.environ.get("SHIFTS", "")
+    shifts_file = os.environ.get("SHIFTS_FILE")
+    if shifts_file and os.path.exists(shifts_file):
+        with open(shifts_file, encoding="utf-8") as f:
+            text = f.read()
+    shifts = parse_shifts(text)
     if not shifts:
-        sys.exit("SHIFTS is empty: add the repo secret SHIFTS")
+        sys.exit("No shifts: set SHIFTS_FILE (home server) or the repo secret SHIFTS (Actions)")
     with open("events.json", encoding="utf-8") as f:
         events = json.load(f)
     today = datetime.now(TZ).date()

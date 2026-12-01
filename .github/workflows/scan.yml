@@ -1,7 +1,5 @@
-name: Scan commute trains
+name: Scan commute trains (manual only; the home server runs it every 3 h)
 on:
-  schedule:
-    - cron: "43 */3 * * *"   # every 3 h (UTC)
   workflow_dispatch:
 permissions:
   contents: write

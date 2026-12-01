@@ -1,14 +1,5 @@
 [
  {
-  "date": "2026-12-01",
-  "dir": "out",
-  "start": "18:52",
-  "end": "20:50",
-  "title": "⚠ Train issue – RE1 bus replacement (outbound)",
-  "body": "RE1 Berlin Ostbahnhof-Fürstenwalde replaced by buses 21.11.-11.12. (RE1 bus Fürstenwalde-Erkner + S3).\nOutbound for NK (21:15). Suggested: S3 Ostkreuz 18:52 -> Erkner, RE1 bus 19:31 -> Fürstenwalde, RB35 20:36 -> Klinikum 20:50 (~2h).",
-  "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen"
- },
- {
   "date": "2026-12-02",
   "dir": "out",
   "start": "18:52",

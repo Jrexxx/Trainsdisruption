@@ -32,8 +32,8 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Berlin")
-# Same HAFAS data and stop IDs; the BVG one is a fallback when the VBB endpoint times out.
-APIS = ["https://v6.vbb.transport.rest/journeys", "https://v6.bvg.transport.rest/journeys"]
+# Same HAFAS data and stop IDs. BVG first: the VBB endpoint times out from the home server (2 Dec 2026).
+APIS = ["https://v6.bvg.transport.rest/journeys", "https://v6.vbb.transport.rest/journeys"]
 TIMEOUT = 20
 MAX_FAILS_IN_ROW = 3     # give up early (keeping old entries) instead of hanging for an hour
 OSTKREUZ, KLINIKUM = "900120003", "900310042"

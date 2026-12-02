@@ -19,3 +19,33 @@ Subscribe in Outlook.com: Add calendar → Subscribe from web →
 `https://raw.githubusercontent.com/Jrexxx/Trainsdisruption/main/trains.ics`
 
 Don't edit `trains.ics` by hand. Edit `events.json` and run `python3 build_ics.py`.
+
+## Files on the home server (never in this repo)
+| Path | What |
+|---|---|
+| `~/trainsdisruption/` | clone of this repo (reset to `origin/main` at every full scan, so code updates arrive automatically) |
+| `~/.config/trainsdisruption/calendar_url` | published Outlook ICS link of the "Helios" shift calendar |
+| `~/.config/trainsdisruption/ntfy_topic` | secret ntfy topic for phone pushes |
+| `~/.config/trainsdisruption/shifts.txt` | optional fallback shift list |
+| `~/.ssh/trainsdisruption_deploy` + `Host github-trains` in `~/.ssh/config` | deploy key with write access |
+| `~/.local/state/trainsdisruption/scan.log`, `live.log` | logs |
+| `~/.local/state/trainsdisruption/live.json` | what was already pushed, baselines, when each issue was first seen |
+
+Cron (`crontab -l`): `13 5,17 * * * …/run.sh` (full scan) and `3,18,33,48 * * * * …/run.sh live`.
+
+## Troubleshooting
+| Symptom | Check / fix |
+|---|---|
+| Calendar not updating | `tail ~/.local/state/trainsdisruption/scan.log`; run `~/trainsdisruption/server/run.sh` by hand. Outlook itself refreshes subscriptions only every 3–24 h. |
+| `calendar: 0 shifts` or "falling back to shifts file" | ICS link broken or calendar unpublished: Outlook.com → Settings → Calendar → Shared calendars → Publish a calendar (Helios, "Can view all details"), put the ICS link in `calendar_url`. Shift titles must be the plain code (T, N2, ZNA …). |
+| A shift is missing | its title isn't in `SHIFT_CODES` in `scan.py`, or it's an all-day event. |
+| `fetch failed … timed out` | API or VPN. Test: `for h in v6.bvg.transport.rest v6.vbb.transport.rest; do curl -m 20 -s -o /dev/null -w "$h %{http_code}\n" "https://$h/stops/900120003"; done`. If both fail only with Proton VPN on, exclude them from the VPN. |
+| No pushes | `~/trainsdisruption/server/run.sh test`; phone subscribed to the exact topic in `ntfy_topic`? `tail ~/.local/state/trainsdisruption/live.log`. |
+| Too many / repeated pushes | delete `~/.local/state/trainsdisruption/live.json` (resets: all current calendar issues count as known again). |
+| `git push` fails | deploy key removed or lacks write access: `ssh -T github-trains`; re-run `install.sh`. |
+| Cron not running | `crontab -l`; re-run `install.sh` (safe, keeps key, link and topic). Times assume the server clock is Europe/Berlin (`timedatectl`). |
+
+## History (why it's built this way)
+- 29 Nov 2026: feed started; a Claude scheduled task scanned every 3 h. Unattended Claude runs can't fetch web pages, so it did nothing and burned tokens. Disabled 2 Dec (don't re-enable).
+- GitHub Actions schedule ran too rarely (2× in 1.5 days); kept for manual runs only.
+- 2 Dec 2026: moved to the home server; shifts come from the Outlook calendar (shifts get swapped); full scan twice a day; live ntfy pushes for unforeseen problems only (known calendar issues and planning periods are judged against the planned replacement); RB35 bus replacements flagged too.

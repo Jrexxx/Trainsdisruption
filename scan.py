@@ -216,6 +216,8 @@ def problems(j):
     out = []
     if any(l.get("cancelled") for l in j["legs"]):
         out.append("cancelled leg")
+    if any((l.get("line") or {}).get("name") == "RB35" and (l.get("line") or {}).get("mode") == "bus" for l in j["legs"]):
+        out.append("RB35 replaced by bus")
     if not has_normal_re1(j):
         out.append("no regular RE1 train Ostkreuz–Fürstenwalde")
     dep, arr = span(j)
@@ -271,6 +273,8 @@ def check(shift_start, shift_end, direction, planning):
         what = "replacement (bus/S3)"
     elif any(i.startswith("trip takes") for i in issues):
         what = "re-timed"
+    elif "RB35 replaced by bus" in issues:
+        what = "RB35 bus replacement"
     elif plan:
         what = "planned closure"
     else:
@@ -294,7 +298,7 @@ def check(shift_start, shift_end, direction, planning):
     return "issue", {
         "date": trip_day.isoformat(), "dir": direction,
         "start": f"{start:%H:%M}", "end": f"{end:%H:%M}" if end.date() == start.date() else "23:59",
-        "title": f"⚠ Train issue – RE1 {what} ({label})",
+        "title": f"⚠ Train issue – {what if what.startswith('RB35') else 'RE1 ' + what} ({label})",
         "body": "\n".join(lines), "source": SOURCE, "auto": True,
     }
 

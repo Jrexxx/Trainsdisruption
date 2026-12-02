@@ -110,8 +110,8 @@ def live_issues(j):
         dd, ad = delay_min(leg, "departureDelay"), delay_min(leg, "arrivalDelay")
         if max(dd, ad) >= DELAY_MIN:
             out.append(("delay", f"{where} delayed +{max(dd, ad)} min"))
-        if name == "RE1" and line.get("mode") == "bus":
-            out.append(("bus", f"RE1 replaced by bus ({leg['origin']['name']} → {leg['destination']['name']})"))
+        if name in ("RE1", "RB35") and line.get("mode") == "bus":
+            out.append(("bus", f"{name} replaced by bus ({leg['origin']['name']} → {leg['destination']['name']})"))
     if not scan.has_normal_re1(j) and not any(c == "bus" for c, _ in out):
         out.append(("replaced", "no regular RE1 train Ostkreuz–Fürstenwalde (S3/bus route)"))
     return out

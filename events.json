@@ -32,7 +32,7 @@
   "start": "19:02",
   "end": "21:00",
   "title": "⚠ Train issue – RE1 replacement (bus/S3) (outbound)",
-  "body": "Usual connection affected: no regular RE1 train Ostkreuz–Fürstenwalde, trip takes 118 min.\nInside announced works period 2026-11-27–2026-12-11: 🚧 RE1 closure Ostkreuz–Fürstenwalde (planning).\nSuggested (outbound, shift starts 21:15): RE7 S Ostkreuz Bhf (Berlin) 19:02 -> S Königs Wusterhausen Bhf 19:20; RB36 S Königs Wusterhausen Bhf 19:33 -> Lindenberg (Mark), Bahnhof 20:18; 430 Lindenberg (Mark), Bahnhof 20:38 -> Bad Saarow, HELIOS Klinikum 21:00. Arrive 21:00.\nCheck the VBB/ODEG app before leaving.",
+  "body": "Usual connection affected: no regular RE1 train Ostkreuz–Fürstenwalde, trip takes 118 min.\nInside announced works period 2026-11-27–2026-12-11: 🚧 RE1 closure Ostkreuz–Fürstenwalde (planning).\nSuggested (outbound, shift starts 21:15): RE7 S Ostkreuz Bhf (Berlin) 19:02 -> S Königs Wusterhausen Bhf 19:20; RB36 S Königs Wusterhausen Bhf 19:35 -> Lindenberg (Mark), Bahnhof 20:18; 430 Lindenberg (Mark), Bahnhof 20:38 -> Bad Saarow, HELIOS Klinikum 21:00. Arrive 21:00.\nCheck the VBB/ODEG app before leaving.",
   "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen",
   "auto": true
  },

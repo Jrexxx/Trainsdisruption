@@ -32,7 +32,10 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Berlin")
-API = "https://v6.vbb.transport.rest/journeys"
+# Same HAFAS data and stop IDs; the BVG one is a fallback when the VBB endpoint times out.
+APIS = ["https://v6.vbb.transport.rest/journeys", "https://v6.bvg.transport.rest/journeys"]
+TIMEOUT = 20
+MAX_FAILS_IN_ROW = 3     # give up early (keeping old entries) instead of hanging for an hour
 OSTKREUZ, KLINIKUM = "900120003", "900310042"
 MAX_NORMAL_MIN = 85          # normal trip ~57-70 min; above this counts as re-timed
 SOURCE = "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen"
@@ -144,16 +147,24 @@ def read_calendar():
     return shifts
 
 
-def fetch(params, tries=3):
-    url = API + "?" + urllib.parse.urlencode(params)
-    for i in range(tries):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "trainsdisruption-feed (home server)"})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as ex:
-            print(f"  fetch failed ({ex}), try {i + 1}/{tries}", file=sys.stderr)
-            time.sleep(5 * (i + 1))
+_dead = set()
+
+
+def fetch(params, tries=2):
+    for api in APIS:
+        if api in _dead:
+            continue
+        url = api + "?" + urllib.parse.urlencode(params)
+        for i in range(tries):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "trainsdisruption-feed (home server)"})
+                with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                    return json.load(r)
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as ex:
+                print(f"  {api.split('/')[2]} failed ({ex}), try {i + 1}/{tries}", file=sys.stderr)
+                time.sleep(3 * (i + 1))
+        _dead.add(api)       # don't keep retrying an endpoint that is down for this run
+        print(f"  giving up on {api.split('/')[2]} for this run", file=sys.stderr)
     return None
 
 
@@ -305,15 +316,19 @@ def main():
     planning = [e for e in events if e.get("allday")]
     old = {(e["date"], e["dir"]): e for e in events if not e.get("allday")}
     new = {}
-    errors = attempts = 0
+    errors = attempts = in_row = 0
     for s, e in shifts:
         for direction in ("out", "ret"):
             trip_day = (s - timedelta(minutes=10)).date() if direction == "out" else (e + timedelta(minutes=5)).date()
             if trip_day < today:
                 continue
             attempts += 1
-            status, entry = check(s, e, direction, planning)
             key = (trip_day.isoformat(), direction)
+            if in_row >= MAX_FAILS_IN_ROW:
+                status, entry = "error", None          # API unreachable: keep the old entry
+            else:
+                status, entry = check(s, e, direction, planning)
+                in_row = in_row + 1 if status == "error" else 0
             print(key, status)
             if status == "issue":
                 new[key] = entry

@@ -3,9 +3,14 @@
 Runs every 15 min from cron on the home server (server/run.sh live). For each trip that
 leaves within the next 6 h (outbound before a shift, return after it), it asks the
 timetable API for the real-time connection and sends a push to the ntfy topic when there
-is a problem: cancellation, bus/S3 replacement, missed connection, a delay of 5 min or
-more, or the usual connection no longer running. It sends again only when the situation
-changes, and once more when things are back to normal.
+is an UNFORESEEN problem: cancellation, bus/S3 replacement, missed connection, a delay of
+5 min or more, or the usual connection no longer running. It sends again only when the
+situation changes, and once more when things are back to normal.
+
+Known issues are not pushed: a trip that already has a "⚠ Train issue" entry in events.json
+(found by the full scan at least 12 h before the trip) or falls in a planning period is
+judged against its planned replacement journey, so only extra problems on top of it
+(delay, cancellation, missed connection) trigger a push.
 
 Trips 2-6 h ahead are checked hourly, trips under 2 h every 15 min.
 Pushes between 23:00 and 04:30 are silent (no sound), so they're waiting when you wake up.
@@ -32,7 +37,9 @@ NTFY = os.environ.get("NTFY_SERVER", "https://ntfy.sh")
 WINDOW = timedelta(hours=6)
 NEAR = timedelta(hours=2)
 DELAY_MIN = 5
-OUT_TRAVEL = timedelta(minutes=80)    # rough door-to-door time, to estimate the outbound departure
+OUT_TRAVEL = timedelta(minutes=80)
+KNOWN_AHEAD = timedelta(hours=12)       # an issue in the calendar this long before the trip counts as known
+PLANNED = {"bus", "replaced", "earlier"}  # what a known planned closure looks like    # rough door-to-door time, to estimate the outbound departure
 
 
 def topic():
@@ -68,7 +75,7 @@ def load_state():
 
 def save_state(st):
     cutoff = (datetime.now(TZ) - timedelta(days=2)).date().isoformat()
-    for k in ("sent", "baseline"):
+    for k in ("sent", "baseline", "first_seen"):
         st[k] = {key: v for key, v in st.get(k, {}).items() if key[:10] >= cutoff}
     os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
     with open(STATE_FILE, "w", encoding="utf-8") as f:
@@ -131,6 +138,17 @@ def main():
     if not shifts:
         sys.exit("no shifts")
     st = load_state()
+    st.setdefault("first_seen", {})
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "events.json"), encoding="utf-8") as f:
+            events = json.load(f)
+    except (OSError, ValueError):
+        events = []
+    first_run = not st["first_seen"]
+    entries = {f"{e['date']}-{e['dir']}": e for e in events if not e.get("allday")}
+    for k in entries:     # entries already there when this was installed count as known
+        st["first_seen"].setdefault(k, "2000-01-01T00:00:00+00:00" if first_run else now.isoformat())
+    planning = [e for e in events if e.get("allday")]
     checked = 0
     for direction, ref, s, e, params in trips(shifts, now):
         lead = ref - now
@@ -155,7 +173,15 @@ def main():
             fit = sorted(js, key=lambda j: span(j)[0])
         main_j = fit[0]
         issues = live_issues(main_j)
-        base = st["baseline"].setdefault(key, f"{planned_dep(main_j):%H:%M}")
+        seen = st["first_seen"].get(key)
+        known = (key in entries and seen and datetime.fromisoformat(seen) <= ref - KNOWN_AHEAD) or \
+            any(p["date"] <= f"{ref:%Y-%m-%d}" <= p["date_end"] for p in planning)
+        if known:
+            issues = [i for i in issues if i[0] not in PLANNED]   # the replacement itself is expected
+        if known and key in entries:
+            base = st["baseline"].setdefault(key, entries[key]["start"])
+        else:
+            base = st["baseline"].setdefault(key, f"{planned_dep(main_j):%H:%M}")
         pd = planned_dep(main_j)
         if direction == "out" and base:
             b = datetime.strptime(f"{ref:%Y-%m-%d} {base}", "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
@@ -166,7 +192,7 @@ def main():
         bucket = max([delay_min(l, "arrivalDelay") for l in main_j["legs"]] + [0]) // 10
         sig = "|".join(sorted({c for c, _ in issues})) + f"|{dep:%H:%M}|{bucket}" if issues else ""
         prev = st["sent"].get(key, "")
-        print(key, "issues:" if issues else "ok", "; ".join(x for _, x in issues))
+        print(key, "(known issue)" if known else "", "issues:" if issues else "ok", "; ".join(x for _, x in issues))
         quiet = now.hour >= 23 or (now.hour, now.minute) < (4, 30)
         prio = 2 if quiet else (4 if lead <= NEAR else 3)
         when = f"{ref:%a %d %b}"

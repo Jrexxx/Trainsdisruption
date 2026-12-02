@@ -35,8 +35,21 @@ cat "$KEY.pub"
 echo
 read -rp "Press Enter once the key is added... "
 
-ssh -o StrictHostKeyChecking=accept-new -T github-trains 2>&1 | grep -qi "successfully authenticated" \
-  || { echo "GitHub did not accept the key yet. Check the deploy key and run this again."; exit 1; }
+# GitHub always ends "ssh -T" with exit code 1, so check its message instead of the exit code.
+ssh_test() { ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -T github-trains 2>&1 || true; }
+OUT="$(ssh_test)"
+if ! grep -qi "successfully authenticated" <<<"$OUT"; then
+  # Port 22 is often blocked behind VPNs: switch the alias to GitHub's SSH-over-443 endpoint and retry.
+  sed -i '/^Host github-trains$/,/^Host /{s/^  HostName github.com$/  HostName ssh.github.com\n  Port 443/}' "$HOME/.ssh/config"
+  OUT="$(ssh_test)"
+fi
+if ! grep -qi "successfully authenticated" <<<"$OUT"; then
+  echo "GitHub did not accept the key. SSH said:"
+  echo "$OUT"
+  echo "Check the deploy key (Allow write access ticked) and run this again."
+  exit 1
+fi
+echo "GitHub accepted the key."
 
 if [ ! -d "$REPO/.git" ]; then
   git clone -q git@github-trains:Jrexxx/Trainsdisruption.git "$REPO"

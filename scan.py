@@ -1,10 +1,13 @@
 """Scan Georges' commute trips on the VBB API and refresh the shift entries in events.json.
 
-Runs on the home server via cron (see server/). Shifts come from the file named in
-SHIFTS_FILE (default on the server: ~/.config/trainsdisruption/shifts.txt, never in the repo),
-or from the SHIFTS environment variable. One shift per line:
-    YYYY-MM-DD HH:MM HH:MM        start end (an end earlier than the start = next day)
-Lines starting with # are ignored.
+Runs on the home server via cron (see server/). Shifts come from, in this order:
+  1. Georges' published Outlook calendar (ICS link) in the file named by CALENDAR_URL_FILE
+     (server default ~/.config/trainsdisruption/calendar_url) or the CALENDAR_URL variable.
+     Only timed events whose title is a shift code (F, T, N, NK, ZDL, ZNA, NFA, OF, ... with
+     optional "2" suffix) count; everything else in the calendar is ignored.
+  2. Fallback: SHIFTS_FILE (~/.config/trainsdisruption/shifts.txt) or the SHIFTS variable,
+     one shift per line: YYYY-MM-DD HH:MM HH:MM (end earlier than start = next day).
+None of this is ever written to the repo.
 
 For each shift whose commute is today or later:
   outbound = journeys Ostkreuz -> Bad Saarow Klinikum arriving by start-10min (2 results)
@@ -19,6 +22,7 @@ Usage: SHIFTS_FILE=~/.config/trainsdisruption/shifts.txt python3 scan.py
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -46,6 +50,97 @@ def parse_shifts(text):
         if end <= start:
             end += timedelta(days=1)
         shifts.append((start, end))
+    return shifts
+
+
+SHIFT_CODES = {"F", "T", "N", "NK", "N/NK", "ZD", "ZDL", "A", "AW", "I/A", "ZNA", "ZNA 11",
+               "ZNA 9", "NFA", "NFA 9", "NFA 11", "OF", "NEF", "AP", "APS"}
+
+
+def is_shift_code(summary):
+    code = re.sub(r"\s+", " ", summary.strip().upper())
+    if code in SHIFT_CODES:
+        return True
+    return code.endswith("2") and code[:-1].rstrip() in SHIFT_CODES   # IMC suffix, e.g. T2, ZDL2
+
+
+def unfold(text):
+    out = []
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        if line[:1] in (" ", "\t") and out:
+            out[-1] += line[1:]
+        else:
+            out.append(line)
+    return out
+
+
+def ics_time(prop, value):
+    """DTSTART/DTEND -> aware datetime, or None for all-day dates."""
+    if "VALUE=DATE" in prop.upper() and "DATE-TIME" not in prop.upper():
+        return None
+    value = value.strip()
+    if len(value) == 8:
+        return None
+    if value.endswith("Z"):
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=ZoneInfo("UTC")).astimezone(TZ)
+    tz = TZ
+    m = re.search(r"TZID=([^;:]+)", prop)
+    if m:
+        try:
+            tz = ZoneInfo(m.group(1).strip('"'))
+        except Exception:
+            tz = TZ          # Outlook uses Windows names ("W. Europe Standard Time"): he lives in Berlin
+    return datetime.strptime(value[:15], "%Y%m%dT%H%M%S").replace(tzinfo=tz).astimezone(TZ)
+
+
+def parse_ics(text):
+    shifts, ev = [], None
+    for line in unfold(text):
+        if line == "BEGIN:VEVENT":
+            ev = {}
+        elif line == "END:VEVENT" and ev is not None:
+            s, e = ev.get("start"), ev.get("end")
+            if (s and e and e > s and ev.get("status") != "CANCELLED"
+                    and not ev.get("recurrence") and is_shift_code(ev.get("summary", ""))):
+                shifts.append((s, e))
+            ev = None
+        elif ev is not None and ":" in line:
+            prop, value = line.split(":", 1)
+            name = prop.split(";")[0].upper()
+            if name == "SUMMARY":
+                ev["summary"] = value.replace("\\,", ",")
+            elif name == "DTSTART":
+                ev["start"] = ics_time(prop, value)
+            elif name == "DTEND":
+                ev["end"] = ics_time(prop, value)
+            elif name == "STATUS":
+                ev["status"] = value.strip().upper()
+            elif name == "RECURRENCE-ID":
+                ev["recurrence"] = True
+    return sorted(set(shifts))
+
+
+def read_calendar():
+    url = os.environ.get("CALENDAR_URL", "").strip()
+    f = os.environ.get("CALENDAR_URL_FILE")
+    if f and os.path.exists(f):
+        with open(f, encoding="utf-8") as fh:
+            url = next((l.strip() for l in fh if l.strip() and not l.startswith("#")), url)
+    if not url:
+        return None
+    url = re.sub(r"^webcals?://", "https://", url)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "trainsdisruption-feed (home server)"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            text = r.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, TimeoutError) as ex:
+        print(f"calendar fetch failed ({ex}); falling back to shifts file", file=sys.stderr)
+        return None
+    if "BEGIN:VCALENDAR" not in text:
+        print("calendar link did not return an ICS file; falling back to shifts file", file=sys.stderr)
+        return None
+    shifts = parse_ics(text)
+    print(f"calendar: {len(shifts)} shifts found")
     return shifts
 
 
@@ -194,14 +289,16 @@ def check(shift_start, shift_end, direction, planning):
 
 
 def main():
-    text = os.environ.get("SHIFTS", "")
-    shifts_file = os.environ.get("SHIFTS_FILE")
-    if shifts_file and os.path.exists(shifts_file):
-        with open(shifts_file, encoding="utf-8") as f:
-            text = f.read()
-    shifts = parse_shifts(text)
+    shifts = read_calendar()
     if not shifts:
-        sys.exit("No shifts: set SHIFTS_FILE (home server) or the repo secret SHIFTS (Actions)")
+        text = os.environ.get("SHIFTS", "")
+        shifts_file = os.environ.get("SHIFTS_FILE")
+        if shifts_file and os.path.exists(shifts_file):
+            with open(shifts_file, encoding="utf-8") as f:
+                text = f.read()
+        shifts = parse_shifts(text)
+    if not shifts:
+        sys.exit("No shifts: put the Outlook ICS link in CALENDAR_URL_FILE, or fill SHIFTS_FILE")
     with open("events.json", encoding="utf-8") as f:
         events = json.load(f)
     today = datetime.now(TZ).date()

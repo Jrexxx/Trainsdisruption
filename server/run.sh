@@ -3,6 +3,7 @@
 # Installed by server/install.sh. Log: ~/.local/state/trainsdisruption/scan.log
 set -euo pipefail
 REPO="${REPO:-$HOME/trainsdisruption}"
+export CALENDAR_URL_FILE="${CALENDAR_URL_FILE:-$HOME/.config/trainsdisruption/calendar_url}"
 export SHIFTS_FILE="${SHIFTS_FILE:-$HOME/.config/trainsdisruption/shifts.txt}"
 cd "$REPO"
 

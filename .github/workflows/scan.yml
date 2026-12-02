@@ -1,4 +1,4 @@
-name: Scan commute trains (manual only; the home server runs it every 3 h)
+name: Scan commute trains (manual only; the home server runs it twice a day)
 on:
   workflow_dispatch:
 permissions:
@@ -15,6 +15,7 @@ jobs:
           python-version: "3.12"
       - name: Scan VBB API
         env:
+          CALENDAR_URL: ${{ secrets.CALENDAR_URL }}
           SHIFTS: ${{ secrets.SHIFTS }}
         run: python3 scan.py
       - name: Build feed and commit if events changed

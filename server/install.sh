@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One-time setup on the home server (Ubuntu). Run as your normal user, not root:
 #   bash <(curl -fsSL https://raw.githubusercontent.com/Jrexxx/Trainsdisruption/main/server/install.sh)
-# It creates an SSH deploy key, clones the repo, creates the shifts file and adds the cron job.
+# It creates an SSH deploy key, clones the repo, stores your Outlook calendar link and adds the cron job.
+# Safe to run again (to change the calendar link, delete ~/.config/trainsdisruption/calendar_url first).
 set -euo pipefail
 KEY="$HOME/.ssh/trainsdisruption_deploy"
 REPO="$HOME/trainsdisruption"
@@ -43,20 +44,24 @@ fi
 git -C "$REPO" remote set-url origin git@github-trains:Jrexxx/Trainsdisruption.git
 chmod +x "$REPO/server/run.sh"
 
-if [ ! -f "$CONF/shifts.txt" ]; then
-  cat > "$CONF/shifts.txt" <<'EOF'
-# One shift per line: YYYY-MM-DD HH:MM HH:MM (end earlier than start = next day).
-# Replace this file each month with the text Claude gives you.
-EOF
-  chmod 600 "$CONF/shifts.txt"
+if [ ! -s "$CONF/calendar_url" ]; then
+  echo
+  echo "=== Step 2: your Outlook calendar link (ICS) ==="
+  echo "outlook.live.com → Settings → Calendar → Shared calendars → Publish a calendar:"
+  echo "pick the calendar that holds your shifts, 'Can view all details', Publish, copy the ICS link."
+  read -rp "Paste the ICS link: " URL
+  ( umask 077; printf '%s\n' "$URL" > "$CONF/calendar_url" )
 fi
+chmod 600 "$CONF/calendar_url"
+[ -f "$CONF/shifts.txt" ] || ( umask 077; echo "# Optional fallback if the calendar link fails: YYYY-MM-DD HH:MM HH:MM per line" > "$CONF/shifts.txt" )
 
-LINE="43 */3 * * * $REPO/server/run.sh >> $STATE/scan.log 2>&1"
+# Twice a day (Berlin time): before early shifts and before night shifts.
+LINE="13 5,17 * * * $REPO/server/run.sh >> $STATE/scan.log 2>&1"
 ( crontab -l 2>/dev/null | grep -v "trainsdisruption/server/run.sh" ; echo "CRON_TZ=Europe/Berlin"; echo "$LINE" ) \
   | awk '!seen[$0]++' | crontab -
 
 echo
 echo "=== Done ==="
-echo "Shifts file: $CONF/shifts.txt  (paste the shift lines there)"
+echo "Calendar link: $CONF/calendar_url  (scan runs 05:13 and 17:13)"
 echo "Test now:    $REPO/server/run.sh"
 echo "Log:         $STATE/scan.log"

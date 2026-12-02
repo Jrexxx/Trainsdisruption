@@ -7,7 +7,11 @@ Shifts are read from the published Outlook calendar whose ICS link is stored onl
 `~/.config/trainsdisruption/calendar_url` (events titled with a shift code count, all else is ignored).
 Fallback: `~/.config/trainsdisruption/shifts.txt` (one line per shift: `YYYY-MM-DD HH:MM HH:MM`).
 
-Server setup (once): `bash <(curl -fsSL https://raw.githubusercontent.com/Jrexxx/Trainsdisruption/main/server/install.sh)`.
+Live alerts: `live.py` runs every 15 min (`server/run.sh live`). Within 6 h of a trip it checks the
+real-time connection and pushes to the phone via ntfy (topic in `~/.config/trainsdisruption/ntfy_topic`)
+on cancellations, replacements, missed connections or delays of 5+ min, and again when it's back to normal.
+
+Server setup (once, safe to re-run): `bash <(curl -fsSL https://raw.githubusercontent.com/Jrexxx/Trainsdisruption/main/server/install.sh)`.
 The GitHub Actions workflow is kept for manual runs only (needs the `CALENDAR_URL` or `SHIFTS` secret).
 All-day planning entries (announced works) in `events.json` are maintained by hand; `scan.py` keeps them.
 

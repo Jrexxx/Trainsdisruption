@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Cron job on the home server: pull, scan the VBB API, rebuild trains.ics, push if events.json changed.
+# Cron job on the home server. No argument (05:13, 17:13): pull, scan all shifts, rebuild trains.ics, push if changed.
 # Installed by server/install.sh. Log: ~/.local/state/trainsdisruption/scan.log
 set -euo pipefail
 REPO="${REPO:-$HOME/trainsdisruption}"
 export CALENDAR_URL_FILE="${CALENDAR_URL_FILE:-$HOME/.config/trainsdisruption/calendar_url}"
 export SHIFTS_FILE="${SHIFTS_FILE:-$HOME/.config/trainsdisruption/shifts.txt}"
 cd "$REPO"
+
+# "run.sh live": every 15 min, real-time check of the next trips + phone push (no git, no calendar change).
+# "run.sh test": send a test push.
+if [ "${1:-}" = "live" ]; then exec python3 live.py; fi
+if [ "${1:-}" = "test" ]; then exec python3 live.py --test; fi
 
 git fetch -q origin main
 git reset -q --hard origin/main          # the server never keeps local edits

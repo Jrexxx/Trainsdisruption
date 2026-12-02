@@ -299,7 +299,7 @@ def check(shift_start, shift_end, direction, planning):
     }
 
 
-def main():
+def load_shifts():
     shifts = read_calendar()
     if not shifts:
         text = os.environ.get("SHIFTS", "")
@@ -308,6 +308,11 @@ def main():
             with open(shifts_file, encoding="utf-8") as f:
                 text = f.read()
         shifts = parse_shifts(text)
+    return shifts
+
+
+def main():
+    shifts = load_shifts()
     if not shifts:
         sys.exit("No shifts: put the Outlook ICS link in CALENDAR_URL_FILE, or fill SHIFTS_FILE")
     with open("events.json", encoding="utf-8") as f:

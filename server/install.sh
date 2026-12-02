@@ -68,13 +68,24 @@ fi
 chmod 600 "$CONF/calendar_url"
 [ -f "$CONF/shifts.txt" ] || ( umask 077; echo "# Optional fallback if the calendar link fails: YYYY-MM-DD HH:MM HH:MM per line" > "$CONF/shifts.txt" )
 
-# Twice a day (Berlin time): before early shifts and before night shifts.
+# Phone notifications: a secret ntfy topic (anyone who knows the name can read it, so it is random).
+if [ ! -s "$CONF/ntfy_topic" ]; then
+  ( umask 077; echo "trains-georges-$(tr -dc a-z0-9 </dev/urandom | head -c 16)" > "$CONF/ntfy_topic" )
+fi
+TOPIC="$(cat "$CONF/ntfy_topic")"
+
+# Full scan twice a day (calendar feed); live check every 15 min (only acts within 6 h of a trip).
 LINE="13 5,17 * * * $REPO/server/run.sh >> $STATE/scan.log 2>&1"
-( crontab -l 2>/dev/null | grep -v "trainsdisruption/server/run.sh" ; echo "CRON_TZ=Europe/Berlin"; echo "$LINE" ) \
+LIVE="3,18,33,48 * * * * $REPO/server/run.sh live >> $STATE/live.log 2>&1"
+( crontab -l 2>/dev/null | grep -v "trainsdisruption/server/run.sh" ; echo "CRON_TZ=Europe/Berlin"; echo "$LINE"; echo "$LIVE" ) \
   | awk '!seen[$0]++' | crontab -
 
 echo
 echo "=== Done ==="
-echo "Calendar link: $CONF/calendar_url  (scan runs 05:13 and 17:13)"
+echo "Calendar link: $CONF/calendar_url  (full scan 05:13 and 17:13, live check every 15 min)"
+echo
+echo "Phone alerts: install the ntfy app (Play Store / App Store), tap +, and subscribe to topic:"
+echo "    $TOPIC"
+echo "Then send a test push:  $REPO/server/run.sh test"
 echo "Test now:    $REPO/server/run.sh"
-echo "Log:         $STATE/scan.log"
+echo "Logs:        $STATE/scan.log  $STATE/live.log"

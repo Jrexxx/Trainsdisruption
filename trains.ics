@@ -8,7 +8,7 @@ X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
 UID:works-2026-11-ostkreuz-fuerstenwalde@georges
-DTSTAMP:20261206T041425Z
+DTSTAMP:20261208T041440Z
 DTSTART;VALUE=DATE:20261127
 DTEND;VALUE=DATE:20261212
 SUMMARY:🚧 RE1 closure Ostkreuz–Fürstenwalde (planning)
@@ -21,40 +21,8 @@ DESCRIPTION:Announced works: Ostkreuz–Erkner (Bahnhof Köpenick) and Erk
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:train-20261207-out@georges
-DTSTAMP:20261206T041425Z
-DTSTART:20261207T045200Z
-DTEND:20261207T065600Z
-SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (outbound)
-DESCRIPTION:Usual connection affected: no regular RE1 train Ostkreuz–Fü
- rstenwalde\, trip takes 124 min.\nInside announced works period 2026-11-27
- –2026-12-11: 🚧 RE1 closure Ostkreuz–Fürstenwalde (planning).\nSugg
- ested (outbound\, shift starts 09:00): S3 S Ostkreuz Bhf (Berlin) 05:52 ->
-  S Erkner Bhf 06:21\; 437 (bus) S Erkner Bhf/ZOB 06:34 -> Fürstenwalde\, 
- Bahnhof 07:15\; RB35 Fürstenwalde\, Bahnhof 07:41 -> Bad Saarow\, Kliniku
- m Bhf 07:56. Arrive 07:56.\nCheck the VBB/ODEG app before leaving.\nSource
- : https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:train-20261207-ret@georges
-DTSTAMP:20261206T041425Z
-DTSTART:20261207T190000Z
-DTEND:20261207T212000Z
-SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (return)
-DESCRIPTION:Usual connection affected: no regular RE1 train Ostkreuz–Fü
- rstenwalde\, trip takes 140 min.\nInside announced works period 2026-11-27
- –2026-12-11: 🚧 RE1 closure Ostkreuz–Fürstenwalde (planning).\nSugg
- ested (return\, shift ends 19:30): RB35 Bad Saarow\, Klinikum Bhf 20:00 ->
-  Fürstenwalde\, Bahnhof 20:15\; 437 (bus) Fürstenwalde\, Bahnhof 21:00 -
- > S Erkner Bhf/ZOB 21:45\; S3 S Erkner Bhf 21:52 -> S Ostkreuz Bhf (Berlin
- ) 22:20. Arrive 22:20.\nCheck the VBB/ODEG app before leaving.\nSource: ht
- tps://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:train-20261208-out@georges
-DTSTAMP:20261206T041425Z
+DTSTAMP:20261208T041440Z
 DTSTART:20261208T045200Z
 DTEND:20261208T065600Z
 SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (outbound)
@@ -70,7 +38,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:train-20261208-ret@georges
-DTSTAMP:20261206T041425Z
+DTSTAMP:20261208T041440Z
 DTSTART:20261208T190000Z
 DTEND:20261208T212300Z
 SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (return)
@@ -86,7 +54,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:train-20261209-out@georges
-DTSTAMP:20261206T041425Z
+DTSTAMP:20261208T041440Z
 DTSTART:20261209T045200Z
 DTEND:20261209T065600Z
 SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (outbound)
@@ -102,7 +70,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:train-20261209-ret@georges
-DTSTAMP:20261206T041425Z
+DTSTAMP:20261208T041440Z
 DTSTART:20261209T190000Z
 DTEND:20261209T212300Z
 SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (return)
@@ -118,7 +86,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:works-2027-03-erkner-fuerstenwalde@georges
-DTSTAMP:20261206T041425Z
+DTSTAMP:20261208T041440Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270323
 SUMMARY:🚧 RE1 closure Erkner–Fürstenwalde (planning)
@@ -131,7 +99,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:works-2027-04-ostkreuz-erkner@georges
-DTSTAMP:20261206T041425Z
+DTSTAMP:20261208T041440Z
 DTSTART;VALUE=DATE:20270419
 DTEND;VALUE=DATE:20270427
 SUMMARY:🚧 RE1 closure Ostkreuz–Erkner (planning)

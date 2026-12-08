@@ -315,6 +315,44 @@ def load_shifts():
     return shifts
 
 
+NOTIFIED_FILE = os.environ.get("NOTIFIED_STATE", os.path.expanduser("~/.local/state/trainsdisruption/notified.json"))
+NOTIFY_AHEAD = timedelta(hours=12)   # closer trips are left to live.py, so you never get both
+
+
+def notify_new(new, old):
+    """One phone push per scan listing newly found planned changes; each trip is pushed only once ever."""
+    try:
+        with open(NOTIFIED_FILE, encoding="utf-8") as f:
+            done = set(json.load(f))
+    except (OSError, ValueError):
+        done = None                       # first run: just record, don't flood
+    now = datetime.now(TZ)
+    fresh = []
+    for key, e in sorted(new.items()):
+        k = f"{key[0]}-{key[1]}"
+        start = datetime.strptime(f"{e['date']} {e['start']}", "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+        if done is not None and k not in done and key not in old and start - now >= NOTIFY_AHEAD:
+            fresh.append(e)
+    keep = (now - timedelta(days=2)).date().isoformat()
+    done = {k for k in (done or set()) if k[:10] >= keep} | {f"{k[0]}-{k[1]}" for k in new}
+    os.makedirs(os.path.dirname(NOTIFIED_FILE), exist_ok=True)
+    with open(NOTIFIED_FILE, "w", encoding="utf-8") as f:
+        json.dump(sorted(done), f)
+    if not fresh:
+        return
+    import live                           # local import: live.py imports scan
+    lines = []
+    for e in fresh:
+        d = datetime.strptime(e["date"], "%Y-%m-%d")
+        lines.append(f"{d:%a %d.%m.} {e['start']}–{e['end']}: {e['title'].split('– ', 1)[-1]}")
+        sug = next((l for l in e["body"].splitlines() if l.startswith("Suggested")), "")
+        if sug:
+            lines.append("  " + sug)
+    n = len(fresh)
+    live.notify(f"New planned train change{'s' if n > 1 else ''} ({n})", "\n".join(lines) + "\nAdded to your calendar.",
+                priority=3, tags=("construction",))
+
+
 def main():
     shifts = load_shifts()
     if not shifts:
@@ -351,6 +389,7 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(f"{len(new)} trip entries, {len(kept_planning)} planning entries, {errors} API errors")
+    notify_new(new, old)
     if attempts and errors == attempts:
         sys.exit("all API calls failed")
 

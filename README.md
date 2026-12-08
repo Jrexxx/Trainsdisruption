@@ -49,3 +49,8 @@ Cron (`crontab -l`): `13 5,17 * * * …/run.sh` (full scan) and `3,18,33,48 * * 
 - 29 Nov 2026: feed started; a Claude scheduled task scanned every 3 h. Unattended Claude runs can't fetch web pages, so it did nothing and burned tokens. Disabled 2 Dec (don't re-enable).
 - GitHub Actions schedule ran too rarely (2× in 1.5 days); kept for manual runs only.
 - 2 Dec 2026: moved to the home server; shifts come from the Outlook calendar (shifts get swapped); full scan twice a day; live ntfy pushes for unforeseen problems only (known calendar issues and planning periods are judged against the planned replacement); RB35 bus replacements flagged too.
+
+## Planned-change push (8 Dec 2026)
+When the full scan (05:13/17:13) adds a new ⚠ trip entry, it sends **one** ntfy push listing all new trips at once.
+Each trip is pushed only once (state: `~/.local/state/trainsdisruption/notified.json`, delete to reset).
+Trips less than 12 h away are skipped here and left to live.py, so you never get both. The first run after the update only records the existing entries and sends nothing.

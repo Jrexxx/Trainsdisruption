@@ -27,26 +27,6 @@
   "source": "https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/"
  },
  {
-  "date": "2026-12-08",
-  "dir": "out",
-  "start": "05:52",
-  "end": "07:56",
-  "title": "⚠ Train issue – RE1 replacement (bus/S3) (outbound)",
-  "body": "Usual connection affected: no regular RE1 train Ostkreuz–Fürstenwalde, trip takes 124 min.\nInside announced works period 2026-11-27–2026-12-11: 🚧 RE1 closure Ostkreuz–Fürstenwalde (planning).\nSuggested (outbound, shift starts 09:00): S3 S Ostkreuz Bhf (Berlin) 05:52 -> S Erkner Bhf 06:21; 437 (bus) S Erkner Bhf/ZOB 06:34 -> Fürstenwalde, Bahnhof 07:15; RB35 Fürstenwalde, Bahnhof 07:41 -> Bad Saarow, Klinikum Bhf 07:56. Arrive 07:56.\nCheck the VBB/ODEG app before leaving.",
-  "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen",
-  "auto": true
- },
- {
-  "date": "2026-12-08",
-  "dir": "ret",
-  "start": "20:00",
-  "end": "22:23",
-  "title": "⚠ Train issue – RE1 replacement (bus/S3) (return)",
-  "body": "Usual connection affected: no regular RE1 train Ostkreuz–Fürstenwalde, trip takes 143 min.\nInside announced works period 2026-11-27–2026-12-11: 🚧 RE1 closure Ostkreuz–Fürstenwalde (planning).\nSuggested (return, shift ends 19:30): RB35 Bad Saarow, Klinikum Bhf 20:00 -> Fürstenwalde, Bahnhof 20:15; 437 (bus) Fürstenwalde, Bahnhof 21:00 -> S Erkner Bhf/ZOB 21:45; S3 S Erkner Bhf 21:54 -> S Ostkreuz Bhf (Berlin) 22:23. Arrive 22:23.\nCheck the VBB/ODEG app before leaving.",
-  "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen",
-  "auto": true
- },
- {
   "date": "2026-12-09",
   "dir": "out",
   "start": "05:52",

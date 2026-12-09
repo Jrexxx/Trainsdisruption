@@ -95,6 +95,7 @@ def delay_min(leg, field):
 def live_issues(j):
     """List of (category, text) for one journey, using real-time data."""
     out = []
+    rides = [l for l in j["legs"] if not l.get("walking")]
     for leg in j["legs"]:
         if leg.get("walking"):
             continue
@@ -107,9 +108,13 @@ def live_issues(j):
             continue
         if leg.get("reachable") is False:
             out.append(("missed", f"connection to {where} will be missed"))
-        dd, ad = delay_min(leg, "departureDelay"), delay_min(leg, "arrivalDelay")
+        # A delay only matters when you wait for it (first departure) or arrive late (last arrival).
+        # Delays in the middle are fine as long as the next connection is still reachable ("missed" above).
+        dd = delay_min(leg, "departureDelay") if leg is rides[0] else 0
+        ad = delay_min(leg, "arrivalDelay") if leg is rides[-1] else 0
         if max(dd, ad) >= DELAY_MIN:
-            out.append(("delay", f"{where} delayed +{max(dd, ad)} min"))
+            what = f"departs +{dd} min late" if dd >= ad else f"arrives +{ad} min late"
+            out.append(("delay", f"{where} {what}"))
         if name in ("RE1", "RB35") and line.get("mode") == "bus":
             out.append(("bus", f"{name} replaced by bus ({leg['origin']['name']} → {leg['destination']['name']})"))
     if not scan.has_normal_re1(j) and not any(c == "bus" for c, _ in out):
@@ -165,6 +170,10 @@ def main():
         js = [j for j in data.get("journeys", []) if j.get("legs")]
         if not js:
             continue
+        # never suggest a connection that has already left
+        js = [j for j in js if span(j)[0] >= now - timedelta(minutes=2)]
+        if not js:
+            continue
         if direction == "out":
             limit = s - timedelta(minutes=10) + timedelta(minutes=1)
             fit = [j for j in js if span(j)[1] <= limit] or js
@@ -206,10 +215,10 @@ def main():
             msg = (f"{'; '.join(x for _, x in issues)}.\n"
                    f"Take: {describe(main_j)}.\nLeave {dep:%H:%M}, arrive {arr:%H:%M} ({shift_txt}).{alt}")
             head = issues[0][1]
-            notify(f"⚠ {label} {when}: {head[:60]}", msg, prio, ("warning", "train"))
+            notify(f"{label} {when}: {head[:60]}", msg, prio, ("warning", "train"))
             st["sent"][key] = sig
         elif not issues and prev:
-            notify(f"✅ {label} {when}: back to normal",
+            notify(f"{label} {when}: back to normal",
                    f"{describe(main_j)}. Leave {dep:%H:%M}, arrive {arr:%H:%M}.", 2 if quiet else 3,
                    ("white_check_mark", "train"))
             st["sent"][key] = ""

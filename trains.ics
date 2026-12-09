@@ -8,7 +8,7 @@ X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
 UID:works-2026-11-ostkreuz-fuerstenwalde@georges
-DTSTAMP:20261209T041424Z
+DTSTAMP:20261209T161433Z
 DTSTART;VALUE=DATE:20261127
 DTEND;VALUE=DATE:20261212
 SUMMARY:🚧 RE1 closure Ostkreuz–Fürstenwalde (planning)
@@ -22,7 +22,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:train-20261209-out@georges
-DTSTAMP:20261209T041424Z
+DTSTAMP:20261209T161433Z
 DTSTART:20261209T045200Z
 DTEND:20261209T065600Z
 SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (outbound)
@@ -38,7 +38,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:train-20261209-ret@georges
-DTSTAMP:20261209T041424Z
+DTSTAMP:20261209T161433Z
 DTSTART:20261209T190000Z
 DTEND:20261209T212300Z
 SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (return)
@@ -53,8 +53,22 @@ DESCRIPTION:Usual connection affected: no regular RE1 train Ostkreuz–Fü
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:train-20261216-ret@georges
+DTSTAMP:20261209T161433Z
+DTSTART:20261216T212500Z
+DTEND:20261216T224300Z
+SUMMARY:⚠ Train issue – RE1 replacement (bus/S3) (return)
+DESCRIPTION:Usual connection affected: no regular RE1 train Ostkreuz–Fü
+ rstenwalde.\nSuggested (return\, shift ends 21:30): RB35 Bad Saarow\, Klin
+ ikum Bhf 22:25 -> Fürstenwalde\, Bahnhof 22:40\; RE1 Fürstenwalde\, Bahn
+ hof 22:52 -> S Erkner Bhf 23:09\; S3 S Erkner Bhf 23:14 -> S Ostkreuz Bhf 
+ (Berlin) 23:43. Arrive 23:43.\nCheck the VBB/ODEG app before leaving.\nSou
+ rce: https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:works-2027-03-erkner-fuerstenwalde@georges
-DTSTAMP:20261209T041424Z
+DTSTAMP:20261209T161433Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270323
 SUMMARY:🚧 RE1 closure Erkner–Fürstenwalde (planning)
@@ -67,7 +81,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:works-2027-04-ostkreuz-erkner@georges
-DTSTAMP:20261209T041424Z
+DTSTAMP:20261209T161433Z
 DTSTART;VALUE=DATE:20270419
 DTEND;VALUE=DATE:20270427
 SUMMARY:🚧 RE1 closure Ostkreuz–Erkner (planning)

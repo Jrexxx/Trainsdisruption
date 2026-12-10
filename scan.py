@@ -329,12 +329,13 @@ def notify_new(new, old):
     now = datetime.now(TZ)
     fresh = []
     for key, e in sorted(new.items()):
-        k = f"{key[0]}-{key[1]}"
+        k = f"{key[0]}-{key[1]}-{e['start']}"
         start = datetime.strptime(f"{e['date']} {e['start']}", "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
-        if done is not None and k not in done and key not in old and start - now >= NOTIFY_AHEAD:
+        moved = key in old and old[key].get("start") != e["start"]   # shift time changed -> new journey
+        if done is not None and k not in done and (key not in old or moved) and start - now >= NOTIFY_AHEAD:
             fresh.append(e)
     keep = (now - timedelta(days=2)).date().isoformat()
-    done = {k for k in (done or set()) if k[:10] >= keep} | {f"{k[0]}-{k[1]}" for k in new}
+    done = {k for k in (done or set()) if k[:10] >= keep} | {f"{k[0]}-{k[1]}-{v['start']}" for k, v in new.items()}
     os.makedirs(os.path.dirname(NOTIFIED_FILE), exist_ok=True)
     with open(NOTIFIED_FILE, "w", encoding="utf-8") as f:
         json.dump(sorted(done), f)

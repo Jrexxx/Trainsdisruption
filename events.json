@@ -25,15 +25,5 @@
   "title": "🚧 RE1 closure Ostkreuz–Fürstenwalde (planning)",
   "body": "Announced works: Ostkreuz–Erkner (Bahnhof Köpenick) and Erkner–Fürstenwalde (Fangschleuse) closed for RE1. Expect S3 Ostkreuz–Erkner plus RE1 replacement buses Erkner–Fürstenwalde, ~2h trips (alternative: RE7/RB36 via Storkow). Shift-specific entries for affected shifts are in this calendar.",
   "source": "https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/"
- },
- {
-  "date": "2026-12-16",
-  "dir": "ret",
-  "start": "22:25",
-  "end": "23:43",
-  "title": "⚠ Train issue – RE1 replacement (bus/S3) (return)",
-  "body": "Usual connection affected: no regular RE1 train Ostkreuz–Fürstenwalde.\nSuggested (return, shift ends 21:30): RB35 Bad Saarow, Klinikum Bhf 22:25 -> Fürstenwalde, Bahnhof 22:40; RE1 Fürstenwalde, Bahnhof 22:52 -> S Erkner Bhf 23:09; S3 S Erkner Bhf 23:14 -> S Ostkreuz Bhf (Berlin) 23:43. Arrive 23:43.\nCheck the VBB/ODEG app before leaving.",
-  "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen",
-  "auto": true
  }
 ]

@@ -7,22 +7,8 @@ X-WR-CALNAME:Train issues
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:works-2026-11-ostkreuz-fuerstenwalde@georges
-DTSTAMP:20261210T161539Z
-DTSTART;VALUE=DATE:20261127
-DTEND;VALUE=DATE:20261212
-SUMMARY:🚧 RE1 closure Ostkreuz–Fürstenwalde (planning)
-DESCRIPTION:Announced works: Ostkreuz–Erkner (Bahnhof Köpenick) and Erk
- ner–Fürstenwalde (Fangschleuse) closed for RE1. Expect S3 Ostkreuz–Er
- kner plus RE1 replacement buses Erkner–Fürstenwalde\, ~2h trips (altern
- ative: RE7/RB36 via Storkow). Shift-specific entries for affected shifts a
- re in this calendar.\nSource: https://www.vbb.de/unterwegs-im-vbb/baustell
- en-bei-regional-und-s-bahn/
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:works-2027-03-erkner-fuerstenwalde@georges
-DTSTAMP:20261210T161539Z
+DTSTAMP:20261212T041416Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270323
 SUMMARY:🚧 RE1 closure Erkner–Fürstenwalde (planning)
@@ -35,7 +21,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:works-2027-04-ostkreuz-erkner@georges
-DTSTAMP:20261210T161539Z
+DTSTAMP:20261212T041416Z
 DTSTART;VALUE=DATE:20270419
 DTEND;VALUE=DATE:20270427
 SUMMARY:🚧 RE1 closure Ostkreuz–Erkner (planning)

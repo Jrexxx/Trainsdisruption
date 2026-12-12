@@ -16,14 +16,5 @@
   "title": "🚧 RE1 closure Ostkreuz–Erkner (planning)",
   "body": "Announced works (Bahnhof Berlin-Köpenick): all regional trains cancelled Berlin Ostkreuz–Erkner. Use S3 Ostkreuz–Erkner, then RE1 from Erkner. ODEG train-level details not yet published; shift-specific entries will follow once shifts for April are known.",
   "source": "https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/"
- },
- {
-  "allday": true,
-  "id": "2026-11-ostkreuz-fuerstenwalde",
-  "date": "2026-11-27",
-  "date_end": "2026-12-11",
-  "title": "🚧 RE1 closure Ostkreuz–Fürstenwalde (planning)",
-  "body": "Announced works: Ostkreuz–Erkner (Bahnhof Köpenick) and Erkner–Fürstenwalde (Fangschleuse) closed for RE1. Expect S3 Ostkreuz–Erkner plus RE1 replacement buses Erkner–Fürstenwalde, ~2h trips (alternative: RE7/RB36 via Storkow). Shift-specific entries for affected shifts are in this calendar.",
-  "source": "https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/"
  }
 ]

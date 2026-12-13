@@ -230,6 +230,11 @@ def problems(j):
     return list(dict.fromkeys(out))
 
 
+def conn(j):
+    dep, arr = span(j)
+    return {"dep": f"{dep:%H:%M}", "arr": f"{arr:%H:%M}", "desc": describe(j)}
+
+
 def in_planning(planning, day):
     ds = day.isoformat()
     return [p for p in planning if p["date"] <= ds <= p["date_end"]]
@@ -247,7 +252,7 @@ def check(shift_start, shift_end, direction, planning):
     data = fetch(params)
     time.sleep(1.0)   # stay well under the API rate limit
     if data is None:
-        return "error", None
+        return "error", None, None
     journeys = [j for j in data.get("journeys", []) if j.get("legs")]
     if direction == "out":
         journeys = [j for j in journeys if span(j)[1] <= when + timedelta(minutes=1)] or journeys
@@ -257,12 +262,12 @@ def check(shift_start, shift_end, direction, planning):
     plan = in_planning(planning, trip_day)
     if not journeys:
         if not plan:
-            return "ok", None
+            return "ok", None, None
         best, issues = None, []
     else:
         ok = [j for j in journeys if not problems(j)]
         if ok and not plan:
-            return "ok", None
+            return "ok", None, conn(ok[0])
         best = ok[0] if ok else next((j for j in journeys if not any(l.get("cancelled") for l in j["legs"])), journeys[0])
         issues = problems(journeys[0])
     if "cancelled leg" in issues:
@@ -298,7 +303,7 @@ def check(shift_start, shift_end, direction, planning):
         "start": f"{start:%H:%M}", "end": f"{end:%H:%M}" if end.date() == start.date() else "23:59",
         "title": f"⚠ Train issue – {what if what.startswith('RB35') else 'RE1 ' + what} ({label})",
         "body": "\n".join(lines), "source": SOURCE, "auto": True,
-    }
+    }, None
 
 
 def load_shifts():
@@ -352,6 +357,64 @@ def notify_new(new, old):
                 priority=3, tags=("construction",))
 
 
+TIMETABLE_FILE = os.environ.get("TIMETABLE_STATE", os.path.expanduser("~/.local/state/trainsdisruption/timetable.json"))
+
+
+def easter(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mo = (h + l - 7 * m + 114) // 31
+    return date(y, mo, (h + l - 7 * m + 114) % 31 + 1)
+
+
+def special_day(d):
+    """Holidays (Brandenburg/Berlin) and 24./31.12. run special timetables: never a baseline."""
+    if (d.month, d.day) in {(1, 1), (5, 1), (10, 3), (10, 31), (12, 24), (12, 25), (12, 26), (12, 31)}:
+        return True
+    e = easter(d.year)
+    return (d - e).days in (-2, 0, 1, 39, 49, 50)
+
+
+def slot(direction, s, e):
+    """Same shift time + same day type = same usual connection."""
+    d = (s if direction == "out" else e).date()
+    kind = "sun" if d.weekday() == 6 else "sat" if d.weekday() == 5 else "wd"
+    ref = s if direction == "out" else e
+    return f"{direction}-{kind}-{ref:%H:%M}"
+
+
+def timetable_changes(seen):
+    """seen: list of (trip_day, slot, conn) for normal trips. Returns info lines for changed usual connections.
+    A change is reported once, as 'as of <first date>'. First run only records."""
+    try:
+        with open(TIMETABLE_FILE, encoding="utf-8") as f:
+            base = json.load(f)
+        first = False
+    except (OSError, ValueError):
+        base, first = {}, True
+    out = []
+    for day, sl, c in sorted(seen, key=lambda x: x[0]):
+        if special_day(day):
+            continue
+        old = base.get(sl)
+        if old and (old["dep"], old["arr"]) != (c["dep"], c["arr"]) and not first:
+            direction, kind, hhmm = sl.split("-")
+            what = f"outbound (shift starts {hhmm})" if direction == "out" else f"return (shift ends {hhmm})"
+            days = {"wd": "weekdays", "sat": "Saturdays", "sun": "Sundays"}[kind]
+            out.append(f"As of {day:%a %d.%m.}, timetable change for your {what}, {days}: "
+                       f"now {c['dep']} → {c['arr']} (was {old['dep']} → {old['arr']}). {c['desc']}.")
+        base[sl] = c
+    os.makedirs(os.path.dirname(TIMETABLE_FILE), exist_ok=True)
+    with open(TIMETABLE_FILE, "w", encoding="utf-8") as f:
+        json.dump(base, f, ensure_ascii=False, indent=1)
+    return out
+
+
 def main():
     shifts = load_shifts()
     if not shifts:
@@ -362,6 +425,7 @@ def main():
     planning = [e for e in events if e.get("allday")]
     old = {(e["date"], e["dir"]): e for e in events if not e.get("allday")}
     new = {}
+    seen = []
     errors = attempts = in_row = 0
     for s, e in shifts:
         for direction in ("out", "ret"):
@@ -371,9 +435,11 @@ def main():
             attempts += 1
             key = (trip_day.isoformat(), direction)
             if in_row >= MAX_FAILS_IN_ROW:
-                status, entry = "error", None          # API unreachable: keep the old entry
+                status, entry, c = "error", None, None   # API unreachable: keep the old entry
             else:
-                status, entry = check(s, e, direction, planning)
+                status, entry, c = check(s, e, direction, planning)
+                if c:
+                    seen.append((date.fromisoformat(key[0]), slot(direction, s, e), c))
                 in_row = in_row + 1 if status == "error" else 0
             print(key, status)
             if status == "issue":
@@ -389,6 +455,11 @@ def main():
         f.write("\n")
     print(f"{len(new)} trip entries, {len(kept_planning)} planning entries, {errors} API errors")
     notify_new(new, old)
+    info = timetable_changes(seen)
+    if info:
+        import live
+        live.notify("Timetable change", "\n".join(info) + "\nNo disruption, just the new regular connection.",
+                    priority=2, tags=("information_source",))
     if attempts and errors == attempts:
         sys.exit("all API calls failed")
 

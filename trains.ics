@@ -7,8 +7,34 @@ X-WR-CALNAME:Train issues
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
+UID:train-20261214-out@georges
+DTSTAMP:20261213T041418Z
+DTSTART:20261214T043100Z
+DTEND:20261214T054800Z
+SUMMARY:⚠ Train issue – RE1 disruption (outbound)
+DESCRIPTION:Usual connection affected: Information..\nSuggested (outbound\
+ , shift starts 07:15): RE1 S Ostkreuz Bhf (Berlin) 05:31 -> Fürstenwalde\
+ , Bahnhof 06:04\; 430 Fürstenwalde\, Bahnhof 06:20 -> Bad Saarow\, HELIOS
+  Klinikum 06:48. Arrive 06:48.\nCheck the VBB/ODEG app before leaving.\nSo
+ urce: https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:train-20261214-ret@georges
+DTSTAMP:20261213T041418Z
+DTSTART:20261214T192500Z
+DTEND:20261214T202400Z
+SUMMARY:⚠ Train issue – RE1 disruption (return)
+DESCRIPTION:Usual connection affected: Information..\nSuggested (return\, 
+ shift ends 20:00): RB35 Bad Saarow\, Klinikum Bhf 20:25 -> Fürstenwalde\,
+  Bahnhof 20:40\; RE1 Fürstenwalde\, Bahnhof 20:52 -> S Ostkreuz Bhf (Berl
+ in) 21:24. Arrive 21:24.\nCheck the VBB/ODEG app before leaving.\nSource: 
+ https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:works-2027-03-erkner-fuerstenwalde@georges
-DTSTAMP:20261212T041416Z
+DTSTAMP:20261213T041418Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270323
 SUMMARY:🚧 RE1 closure Erkner–Fürstenwalde (planning)
@@ -21,7 +47,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:works-2027-04-ostkreuz-erkner@georges
-DTSTAMP:20261212T041416Z
+DTSTAMP:20261213T041418Z
 DTSTART;VALUE=DATE:20270419
 DTEND;VALUE=DATE:20270427
 SUMMARY:🚧 RE1 closure Ostkreuz–Erkner (planning)

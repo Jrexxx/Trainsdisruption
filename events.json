@@ -16,25 +16,5 @@
   "title": "🚧 RE1 closure Ostkreuz–Erkner (planning)",
   "body": "Announced works (Bahnhof Berlin-Köpenick): all regional trains cancelled Berlin Ostkreuz–Erkner. Use S3 Ostkreuz–Erkner, then RE1 from Erkner. ODEG train-level details not yet published; shift-specific entries will follow once shifts for April are known.",
   "source": "https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/"
- },
- {
-  "date": "2026-12-14",
-  "dir": "out",
-  "start": "05:31",
-  "end": "06:48",
-  "title": "⚠ Train issue – RE1 disruption (outbound)",
-  "body": "Usual connection affected: Information..\nSuggested (outbound, shift starts 07:15): RE1 S Ostkreuz Bhf (Berlin) 05:31 -> Fürstenwalde, Bahnhof 06:04; 430 Fürstenwalde, Bahnhof 06:20 -> Bad Saarow, HELIOS Klinikum 06:48. Arrive 06:48.\nCheck the VBB/ODEG app before leaving.",
-  "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen",
-  "auto": true
- },
- {
-  "date": "2026-12-14",
-  "dir": "ret",
-  "start": "20:25",
-  "end": "21:24",
-  "title": "⚠ Train issue – RE1 disruption (return)",
-  "body": "Usual connection affected: Information..\nSuggested (return, shift ends 20:00): RB35 Bad Saarow, Klinikum Bhf 20:25 -> Fürstenwalde, Bahnhof 20:40; RE1 Fürstenwalde, Bahnhof 20:52 -> S Ostkreuz Bhf (Berlin) 21:24. Arrive 21:24.\nCheck the VBB/ODEG app before leaving.",
-  "source": "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen",
-  "auto": true
  }
 ]

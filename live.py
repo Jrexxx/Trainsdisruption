@@ -124,7 +124,7 @@ def live_issues(j):
 
 def trips(shifts, now):
     for s, e in shifts:
-        arrive_by = s - timedelta(minutes=10)
+        arrive_by = s - timedelta(minutes=scan.ARRIVE_BUFFER_MIN)
         yield "out", arrive_by - OUT_TRAVEL, s, e, {
             "from": OSTKREUZ, "to": KLINIKUM, "arrival": arrive_by.isoformat(), "results": 3}
         dep_from = e + timedelta(minutes=5)
@@ -175,7 +175,7 @@ def main():
         if not js:
             continue
         if direction == "out":
-            limit = s - timedelta(minutes=10) + timedelta(minutes=1)
+            limit = s - timedelta(minutes=scan.ARRIVE_BUFFER_MIN) + timedelta(minutes=1)
             fit = [j for j in js if span(j)[1] <= limit] or js
             fit.sort(key=lambda j: span(j)[1], reverse=True)
         else:

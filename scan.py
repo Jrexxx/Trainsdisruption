@@ -37,6 +37,7 @@ APIS = ["https://v6.bvg.transport.rest/journeys", "https://v6.vbb.transport.rest
 TIMEOUT = 20
 MAX_FAILS_IN_ROW = 3     # give up early (keeping old entries) instead of hanging for an hour
 OSTKREUZ, KLINIKUM = "900120003", "900310042"
+ARRIVE_BUFFER_MIN = 0       # arriving at Bad Saarow Klinikum right up to shift start is fine (Georges, 13 Dec)
 MAX_NORMAL_MIN = 85          # normal trip ~57-70 min; above this counts as re-timed
 SOURCE = "https://www.odeg.de/linien-fahrplaene/fahrplanabweichungen"
 
@@ -224,11 +225,8 @@ def problems(j):
     mins = (arr - dep).total_seconds() / 60
     if mins > MAX_NORMAL_MIN:
         out.append(f"trip takes {mins:.0f} min")
-    for leg in j["legs"]:
-        for r in leg.get("remarks") or []:
-            txt = (r.get("summary") or r.get("text") or "")
-            if r.get("type") in ("warning", "status") and txt and (leg.get("line") or {}).get("name") == "RE1":
-                out.append(txt[:160])
+    # HAFAS remark text is ignored: generic notices ("Information..", timetable-change notes)
+    # fired false alarms on 14 Dec. Only structural problems above count.
     return list(dict.fromkeys(out))
 
 
@@ -239,7 +237,7 @@ def in_planning(planning, day):
 
 def check(shift_start, shift_end, direction, planning):
     if direction == "out":
-        when = shift_start - timedelta(minutes=10)
+        when = shift_start - timedelta(minutes=ARRIVE_BUFFER_MIN)
         params = {"from": OSTKREUZ, "to": KLINIKUM, "arrival": when.isoformat(), "results": 2}
         trip_day = when.date()
     else:
@@ -367,7 +365,7 @@ def main():
     errors = attempts = in_row = 0
     for s, e in shifts:
         for direction in ("out", "ret"):
-            trip_day = (s - timedelta(minutes=10)).date() if direction == "out" else (e + timedelta(minutes=5)).date()
+            trip_day = (s - timedelta(minutes=ARRIVE_BUFFER_MIN)).date() if direction == "out" else (e + timedelta(minutes=5)).date()
             if trip_day < today:
                 continue
             attempts += 1

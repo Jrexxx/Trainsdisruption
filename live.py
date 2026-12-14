@@ -37,6 +37,7 @@ NTFY = os.environ.get("NTFY_SERVER", "https://ntfy.sh")
 WINDOW = timedelta(hours=6)
 NEAR = timedelta(hours=2)
 DELAY_MIN = 5
+DELAY_LEAD = timedelta(minutes=45)   # return trips: delay forecasts earlier than this are too unreliable to push
 OUT_TRAVEL = timedelta(minutes=80)
 KNOWN_AHEAD = timedelta(hours=12)       # an issue in the calendar this long before the trip counts as known
 PLANNED = {"bus", "replaced", "earlier"}  # what a known planned closure looks like    # rough door-to-door time, to estimate the outbound departure
@@ -182,6 +183,15 @@ def main():
             fit = sorted(js, key=lambda j: span(j)[0])
         main_j = fit[0]
         issues = live_issues(main_j)
+        # A plain delay is only worth a push when it changes something for you:
+        # outbound = you'd arrive after shift start; return = within 45 min of departure.
+        # (Early HAFAS forecasts flip between e.g. +4 and +7 min and caused push storms.)
+        dep_rt, arr_rt = span(main_j)
+        if direction == "out":
+            if arr_rt <= s:
+                issues = [i for i in issues if i[0] != "delay"]
+        elif lead > DELAY_LEAD:
+            issues = [i for i in issues if i[0] != "delay"]
         seen = st["first_seen"].get(key)
         known = (key in entries and seen and datetime.fromisoformat(seen) <= ref - KNOWN_AHEAD) or \
             any(p["date"] <= f"{ref:%Y-%m-%d}" <= p["date_end"] for p in planning)
@@ -205,6 +215,8 @@ def main():
         quiet = now.hour >= 23 or (now.hour, now.minute) < (4, 30)
         prio = 2 if quiet else (4 if lead <= NEAR else 3)
         when = f"{ref:%a %d %b}"
+        if issues:
+            st.setdefault("clear", {}).pop(key, None)
         if issues and sig != prev:
             alt = ""
             others = [j for j in fit[1:] if not live_issues(j)]
@@ -213,11 +225,16 @@ def main():
                 alt = f"\nAlternative: {describe(others[0])} (arr {a_arr:%H:%M})."
             shift_txt = f"shift starts {s:%H:%M}" if direction == "out" else f"shift ends {e:%H:%M}"
             msg = (f"{'; '.join(x for _, x in issues)}.\n"
-                   f"Take: {describe(main_j)}.\nLeave {dep:%H:%M}, arrive {arr:%H:%M} ({shift_txt}).{alt}")
+                   f"Your connection (live times): {describe(main_j)}.\nLeave {dep:%H:%M}, arrive {arr:%H:%M} ({shift_txt}).{alt}")
             head = issues[0][1]
+            if {c for c, _ in issues} == {"delay"}:
+                prio = min(prio, 3)
             notify(f"{label} {when}: {head[:60]}", msg, prio, ("warning", "train"))
             st["sent"][key] = sig
+        elif not issues and prev and st.setdefault("clear", {}).get(key, 0) + 1 < 2:
+            st["clear"][key] = st["clear"].get(key, 0) + 1   # wait for a 2nd clean check before "back to normal"
         elif not issues and prev:
+            st.setdefault("clear", {}).pop(key, None)
             notify(f"{label} {when}: back to normal",
                    f"{describe(main_j)}. Leave {dep:%H:%M}, arrive {arr:%H:%M}.", 2 if quiet else 3,
                    ("white_check_mark", "train"))

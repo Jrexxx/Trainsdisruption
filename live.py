@@ -158,7 +158,9 @@ def main():
     checked = 0
     for direction, ref, s, e, params in trips(shifts, now):
         lead = ref - now
-        if lead < timedelta(minutes=-20) or lead > WINDOW:
+        # return trips stay watched while you're on the way (delays on the RE1 leg appear after you board)
+        floor = timedelta(minutes=-110) if direction == "ret" else timedelta(minutes=-20)
+        if lead < floor or lead > WINDOW:
             continue
         if lead > NEAR and now.minute >= 15 and not force:
             continue                      # 2-6 h ahead: once an hour is enough
@@ -172,7 +174,11 @@ def main():
         if not js:
             continue
         # never suggest a connection that has already left
-        js = [j for j in js if span(j)[0] >= now - timedelta(minutes=2)]
+        if direction == "out" or lead > timedelta(0):
+            js = [j for j in js if span(j)[0] >= now - timedelta(minutes=2)]
+        else:
+            # already travelling: keep the connection you are on, stop once it has arrived
+            js = [j for j in js if span(j)[1] >= now]
         if not js:
             continue
         if direction == "out":

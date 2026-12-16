@@ -230,8 +230,16 @@ def problems(j):
     return list(dict.fromkeys(out))
 
 
+def planned_span(j):
+    legs = [l for l in j["legs"] if not l.get("walking")] or j["legs"]
+    dep = t(legs[0].get("plannedDeparture") or legs[0].get("departure"))
+    arr = t(legs[-1].get("plannedArrival") or legs[-1].get("arrival"))
+    return dep, arr
+
+
 def conn(j):
-    dep, arr = span(j)
+    # PLANNED times: real-time delays must never look like a timetable change (daily false pushes, Dec 2026)
+    dep, arr = planned_span(j)
     return {"dep": f"{dep:%H:%M}", "arr": f"{arr:%H:%M}", "desc": describe(j)}
 
 
@@ -397,18 +405,38 @@ def timetable_changes(seen):
         first = False
     except (OSError, ValueError):
         base, first = {}, True
+    if base.get("_v") != 2:      # old baselines held real-time times: start over silently
+        base, first = {}, True
+    base["_v"] = 2
     out = []
+    pending = base.pop("_pending", {})
+    by_slot = {}
     for day, sl, c in sorted(seen, key=lambda x: x[0]):
-        if special_day(day):
-            continue
+        if not special_day(day):
+            by_slot.setdefault(sl, []).append((day, c))
+    new_pending = {}
+    for sl, items in by_slot.items():
+        conns = {(c["dep"], c["arr"]) for _, c in items}
+        if len(conns) != 1:
+            continue          # dates in this slot disagree (single re-timed trains, works): not a timetable change
+        day, c = items[0]
         old = base.get(sl)
-        if old and (old["dep"], old["arr"]) != (c["dep"], c["arr"]) and not first:
+        if not old or first:
+            base[sl] = c
+            continue
+        if (old["dep"], old["arr"]) == (c["dep"], c["arr"]):
+            continue
+        # report only when two consecutive scans agree on the new connection
+        if pending.get(sl) == [c["dep"], c["arr"]]:
             direction, kind, hhmm = sl.split("-")
             what = f"outbound (shift starts {hhmm})" if direction == "out" else f"return (shift ends {hhmm})"
             days = {"wd": "weekdays", "sat": "Saturdays", "sun": "Sundays"}[kind]
             out.append(f"As of {day:%a %d.%m.}, timetable change for your {what}, {days}: "
                        f"now {c['dep']} → {c['arr']} (was {old['dep']} → {old['arr']}). {c['desc']}.")
-        base[sl] = c
+            base[sl] = c
+        else:
+            new_pending[sl] = [c["dep"], c["arr"]]
+    base["_pending"] = new_pending
     os.makedirs(os.path.dirname(TIMETABLE_FILE), exist_ok=True)
     with open(TIMETABLE_FILE, "w", encoding="utf-8") as f:
         json.dump(base, f, ensure_ascii=False, indent=1)
